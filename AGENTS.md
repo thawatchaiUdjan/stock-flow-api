@@ -28,6 +28,7 @@ Project goal: a practice project for frontend development ([README, *Project goa
 | Install dependencies | `go mod download` (sqlc and goose are `go tool`s, ADR 0004: nothing to install globally) |
 | Run locally | Copy `.env.example` to `.env` and fill it in, then `go run ./cmd/api` |
 | Run in containers (self-hosted practice, ADR 0026) | `docker compose up -d --build` starts Postgres, applies migrations and serves the API on `127.0.0.1:8080`; `docker compose down -v` removes it and its data |
+| Scan for secrets and CVEs | `security.yml` runs gitleaks and trivy on every pull request (ADR 0027); to run one locally, copy its `docker run` line |
 | Typecheck / build | `go build ./...` and `go vet -tags slow ./...` |
 | Run the fast layer | `go test ./...` |
 | Run one slow test by name | `go test -tags slow -run '^TestName$' ./internal/<package>/` |

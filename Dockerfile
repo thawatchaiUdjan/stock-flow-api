@@ -26,5 +26,8 @@ ENTRYPOINT ["go", "tool", "goose"]
 # Final image: the binary only. No shell, no package manager, runs as a non-root user.
 FROM gcr.io/distroless/static:nonroot
 COPY --from=build /out/api /api
+# The base image already defaults to this user; stating it here keeps the intent in
+# the file and satisfies trivy's DS-0002 (ADR 0027).
+USER nonroot:nonroot
 EXPOSE 8080
 ENTRYPOINT ["/api"]
