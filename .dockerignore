@@ -1,0 +1,11 @@
+# Keep secrets and repo noise out of the build context. A file that is not sent to
+# the builder cannot end up in an image layer.
+.git
+.worktrees
+.env
+.env.*
+!.env.example
+.claude
+.agents
+docs
+*.md
