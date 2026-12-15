@@ -1,0 +1,49 @@
+# Local practice stack: Postgres, migrations, API.   docker compose up --build
+# The password below is for this throwaway local database only. Never reuse it, and
+# never put a real credential in this file; real ones live in .env or the host's secrets.
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: stockflow
+      POSTGRES_PASSWORD: stockflow-local-only
+      POSTGRES_DB: stockflow
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stockflow -d stockflow"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    # No "ports:" on purpose: only the other containers on this network can reach it.
+
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment:
+      GOOSE_DRIVER: postgres
+      GOOSE_DBSTRING: postgres://stockflow:stockflow-local-only@db:5432/stockflow?sslmode=disable
+    command: ["up"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: .
+    environment:
+      PORT: "8080"
+      POSTGRES_URL: postgres://stockflow:stockflow-local-only@db:5432/stockflow?sslmode=disable
+    # Bound to this machine only. Docker writes its own firewall rules for published
+    # ports and they bypass ufw, so "0.0.0.0" here would expose the API to the network
+    # even though ufw denies it.
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  pgdata:
